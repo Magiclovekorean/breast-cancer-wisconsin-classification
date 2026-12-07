@@ -3,17 +3,17 @@ mode: session
 windows:
   - name: nvim
     panes:
-      - command: nvim
+      - command: source .venv/bin/activate && nvim
         name: nvim
         focus: true
         
   - name: shell
     panes:
-      - command: 
+      - command: source .venv/bin/activate
         name: shell
 
   - name: claude
     panes:
-      - command: claude
+      - command: source .venv/bin/activate claude
         name: claude
 
