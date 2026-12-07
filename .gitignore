@@ -1,0 +1,4 @@
+data/
+.obsidian/
+.ipynb.nvim/
+__pycache__/
