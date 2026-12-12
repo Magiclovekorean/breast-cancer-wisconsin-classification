@@ -2,3 +2,4 @@ data/
 .obsidian/
 .ipynb.nvim/
 __pycache__/
+tmp/

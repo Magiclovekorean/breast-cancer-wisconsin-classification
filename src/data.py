@@ -1,3 +1,5 @@
+"""Dataset downloading, loading and preprocessing."""
+
 from pathlib import Path
 
 import kagglehub
@@ -8,27 +10,50 @@ from sklearn.preprocessing import StandardScaler
 
 
 def download_dataset() -> None:
+    """Downloads breast Cancer Wisconsin dataset if not downloaded.
+
+    Raises:
+        RuntimeError: An error occurred downloading the dataset.
+    """
     output_dir = Path("data")
     output_file_path = output_dir / "data.csv"
     if not output_file_path.exists():
-        print("Dataset not found, downloading it")
-        output_dir.mkdir(parents=True, exist_ok=True)
-        kagglehub.dataset_download(
-            handle="uciml/breast-cancer-wisconsin-data",
-            output_dir=str(output_dir),
-        )
-        print("Data downloaded successfully")
+        try:
+            print("Dataset not found, downloading it")
+            output_dir.mkdir(parents=True, exist_ok=True)
+            kagglehub.dataset_download(
+                handle="uciml/breast-cancer-wisconsin-data",
+                output_dir=str(output_dir),
+            )
+            print("Data downloaded successfully")
+        except Exception as err:
+            raise RuntimeError(
+                f"There was an error downloading the data: {err}"
+            ) from err
     else:
         print("Dataset already downloaded. Skipping download")
 
 
 def load_dataset() -> pd.DataFrame:
+    """Loads dataset into a pandas DataFrame.
+
+    Returns:
+        Loaded pandas DataFrame containing the complete dataset.
+    """
     return pd.read_csv("data/data.csv")
 
 
 def preprocess_data(
     df: pd.DataFrame,
 ) -> pd.DataFrame:
+    """Removes unused columns and rows and encodes target labels as numerical values.
+
+    Args:
+        df: The DataFrame containing the dataset.
+
+    Returns:
+        Preprocessed dataset in form of DataFrame.
+    """
     df = df.drop(columns=["id", "Unnamed: 32"])
     df = df.dropna()
     df = df.drop_duplicates()
@@ -37,12 +62,25 @@ def preprocess_data(
     return df
 
 
-def split_data(df: pd.DataFrame, RANDOM_STATE_SHUFFLE: int):
+def split_data(df: pd.DataFrame, random_state_shuffle: int):
+    """Splits data into training and testing sets, separating features and targets.
+
+    Args:
+        df: The DataFrame containing the preprocessed dataset.
+        random_state_shuffle: Random seed for shuffling the dataset, ensures reproducibility.
+
+    Returns:
+        Split data into X(features) and y(targets), separated into train and test sets:
+            X_train: Input features for training set.
+            X_test: Input features for testing set.
+            y_train: Target labels for training set.
+            y_test: Target labels for testing set.
+    """
     X = df.drop(columns=["diagnosis"])
     y = df["diagnosis"]
 
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, random_state=RANDOM_STATE_SHUFFLE, test_size=0.2
+        X, y, random_state=random_state_shuffle, test_size=0.2
     )
     return X_train, X_test, y_train, y_test
 
@@ -53,9 +91,24 @@ def scale_data(
     y_train_pandas: pd.Series,
     y_test_pandas: pd.Series,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, StandardScaler]:
+    """Convert features and targets to numpy arrays and standarize the data.
+
+    Args:
+        X_train_pandas: Pandas DataFrame containing X_train. Named X_train_pandas to avoid conflicts with python typing.
+        X_test_pandas: Pandas DataFrame containing X_test. Named X_test_pandas to avoid conflicts with python typing.
+        y_train_pandas: Pandas DataFrame containing y_train. Named y_train_pandas to avoid conflicts with python typing.
+        y_test_pandas: Pandas DataFrame containing y_test. Named y_test_pandas to avoid conflicts with python typing.
+
+    Returns:
+        Numpy converted and scaled features and targets:
+            X_train: Input features for training set.
+            X_test: Input features for testing set.
+            y_train: Target labels for training set.
+            y_test: Target labels for testing set.
+        Scaler: StandardScaler object used to scale new features.
+    """
+
     # Convert dataframes and series to np arrays
-    X_train = X_train_pandas.to_numpy()
-    X_test = X_test_pandas.to_numpy()
     y_train = y_train_pandas.to_numpy()
     y_test = y_test_pandas.to_numpy()
 
