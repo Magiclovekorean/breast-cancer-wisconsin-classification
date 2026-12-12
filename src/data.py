@@ -1,6 +1,7 @@
 """Dataset downloading, loading and preprocessing."""
 
 from pathlib import Path
+from typing import cast
 
 import kagglehub
 import numpy as np
@@ -62,7 +63,9 @@ def preprocess_data(
     return df
 
 
-def split_data(df: pd.DataFrame, random_state_shuffle: int):
+def split_data(
+    df: pd.DataFrame, random_state_shuffle: int
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     """Splits data into training and testing sets, separating features and targets.
 
     Args:
@@ -82,6 +85,10 @@ def split_data(df: pd.DataFrame, random_state_shuffle: int):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, random_state=random_state_shuffle, test_size=0.2
     )
+    X_train = cast(pd.DataFrame, X_train)
+    X_test = cast(pd.DataFrame, X_test)
+    y_train = cast(pd.Series, y_train)
+    y_test = cast(pd.Series, y_test)
     return X_train, X_test, y_train, y_test
 
 
