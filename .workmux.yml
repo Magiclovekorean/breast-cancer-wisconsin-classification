@@ -12,8 +12,3 @@ windows:
       - command: source .venv/bin/activate
         name: shell
 
-  - name: claude
-    panes:
-      - command: source .venv/bin/activate claude
-        name: claude
-
