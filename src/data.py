@@ -10,21 +10,22 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 
-def download_dataset() -> None:
+def download_dataset(dataset_output_dir: Path) -> None:
     """Downloads breast Cancer Wisconsin dataset if not downloaded.
+
+    Args:
+        dataset_output_dir: The directory path where the dataset should be saved.
 
     Raises:
         RuntimeError: An error occurred downloading the dataset.
     """
-    output_dir = Path("data")
-    output_file_path = output_dir / "data.csv"
-    if not output_file_path.exists():
+    if not dataset_output_dir.exists():
         try:
             print("Dataset not found, downloading it")
-            output_dir.mkdir(parents=True, exist_ok=True)
+            dataset_output_dir.mkdir(parents=True, exist_ok=True)
             kagglehub.dataset_download(
                 handle="uciml/breast-cancer-wisconsin-data",
-                output_dir=str(output_dir),
+                output_dir=str(dataset_output_dir),
             )
             print("Data downloaded successfully")
         except Exception as err:
@@ -35,13 +36,16 @@ def download_dataset() -> None:
         print("Dataset already downloaded. Skipping download")
 
 
-def load_dataset() -> pd.DataFrame:
+def load_dataset(dataset_output_dir: Path) -> pd.DataFrame:
     """Loads dataset into a pandas DataFrame.
+
+    Args:
+        dataset_output_dir: The directory path where the dataset is saved.
 
     Returns:
         Loaded pandas DataFrame containing the complete dataset.
     """
-    return pd.read_csv("data/data.csv")
+    return pd.read_csv(dataset_output_dir)
 
 
 def preprocess_data(
