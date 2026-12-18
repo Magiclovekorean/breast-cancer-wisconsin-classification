@@ -11,7 +11,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 def download_dataset(dataset_output_dir: Path) -> None:
-    """Downloads breast Cancer Wisconsin dataset if not downloaded.
+    """Downloads breast cancer Wisconsin dataset if not downloaded.
 
     Args:
         dataset_output_dir: The directory path where the dataset should be saved.
@@ -43,7 +43,7 @@ def load_dataset(dataset_output_dir: Path) -> pd.DataFrame:
         dataset_output_dir: The directory path where the dataset is saved.
 
     Returns:
-        Loaded pandas DataFrame containing the complete dataset.
+        The complete, unprocessed dataset.
     """
     return pd.read_csv(dataset_output_dir)
 
@@ -57,7 +57,7 @@ def preprocess_data(
         df: The DataFrame containing the dataset.
 
     Returns:
-        Preprocessed dataset in form of DataFrame.
+        The cleaned dataset with encoded labels.
     """
     df = df.drop(columns=["id", "Unnamed: 32"])
     df = df.dropna()
@@ -77,7 +77,7 @@ def split_data(
         random_state_shuffle: Random seed for shuffling the dataset, ensures reproducibility.
 
     Returns:
-        Split data into X(features) and y(targets), separated into train and test sets:
+        A tuple (X_train, X_test, y_train, y_test) where:
             X_train: Input features for training set.
             X_test: Input features for testing set.
             y_train: Target labels for training set.
@@ -102,30 +102,29 @@ def scale_data(
     y_train_pandas: pd.Series,
     y_test_pandas: pd.Series,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, StandardScaler]:
-    """Convert features and targets to numpy arrays and standarize the data.
+    """Converts features and targets to numpy arrays and standardizes the data.
 
     Args:
-        X_train_pandas: Pandas DataFrame containing X_train. Named X_train_pandas to avoid conflicts with python typing.
-        X_test_pandas: Pandas DataFrame containing X_test. Named X_test_pandas to avoid conflicts with python typing.
-        y_train_pandas: Pandas DataFrame containing y_train. Named y_train_pandas to avoid conflicts with python typing.
-        y_test_pandas: Pandas DataFrame containing y_test. Named y_test_pandas to avoid conflicts with python typing.
+        X_train_pandas: Pandas DataFrame containing X_train.
+        X_test_pandas: Pandas DataFrame containing X_test.
+        y_train_pandas: Pandas Series containing y_train.
+        y_test_pandas: Pandas Series containing y_test.
 
     Returns:
-        Numpy converted and scaled features and targets:
-            X_train: Input features for training set.
-            X_test: Input features for testing set.
+        A tuple (X_train, X_test, y_train, y_test, scaler) where:
+            X_train: Scaled input features for training set.
+            X_test: Scaled input features for testing set.
             y_train: Target labels for training set.
             y_test: Target labels for testing set.
-        Scaler: StandardScaler object used to scale new features.
+            scaler: StandardScaler fit on X_train only. Reuse it to scale new data; 
+                    refitting on combined data would leak test statistics.
     """
 
-    # Convert dataframes and series to np arrays
     y_train = y_train_pandas.to_numpy()
     y_test = y_test_pandas.to_numpy()
 
-    # Scale using standard scaler
-    # X_train, X_test wrapped in np.asarray so pyright knows these are ndarrays
     scaler = StandardScaler()
+    # X_train, X_test wrapped in np.asarray so pyright knows these are ndarrays
     X_train = np.asarray(scaler.fit_transform(X_train_pandas))
     X_test = np.asarray(scaler.transform(X_test_pandas))
 
