@@ -126,3 +126,48 @@ and for the bias:
 $$
 b := b - \frac{\alpha}{m}\sum_{i=1}^{m}\left(\hat{y}^{(i)}-y^{(i)}\right)
 $$
+
+### Vectorized notation
+Let $X \in \mathbb{R}^{m \times n}$ be the design matrix whose $i$-th row is $\left(x^{(i)}\right)^T$, let $\mathbf{w} \in \mathbb{R}^{n}$ be the weight vector, and let $\hat{\mathbf{y}}, \mathbf{y} \in \mathbb{R}^{m}$ be the prediction and label vectors:
+
+$$
+X = \begin{bmatrix}
+\left(x^{(1)}\right)^T \\
+\vdots \\
+\left(x^{(m)}\right)^T
+\end{bmatrix},
+\qquad
+\hat{\mathbf{y}} = \begin{bmatrix}
+\hat{y}^{(1)} \\
+\vdots \\
+\hat{y}^{(m)}
+\end{bmatrix},
+\qquad
+\mathbf{y} = \begin{bmatrix}
+y^{(1)} \\
+\vdots \\
+y^{(m)}
+\end{bmatrix}.
+$$
+
+Then the gradients can be written compactly as:
+
+$$
+\nabla_{\mathbf{w}} J = \frac{1}{m}X^T(\hat{\mathbf{y}} - \mathbf{y}),
+\qquad
+\frac{\partial J}{\partial b} = \frac{1}{m}\mathbf{1}^T(\hat{\mathbf{y}} - \mathbf{y}),
+$$
+
+where $\mathbf{1} \in \mathbb{R}^{m}$ is the all-ones vector.
+
+This gives the vectorized gradient descent updates:
+
+$$
+\mathbf{w} := \mathbf{w} - \frac{\alpha}{m}X^T(\hat{\mathbf{y}} - \mathbf{y})
+$$
+
+$$
+b := b - \frac{\alpha}{m}\mathbf{1}^T(\hat{\mathbf{y}} - \mathbf{y})
+$$
+
+Here, the $j$-th component of $X^T(\hat{\mathbf{y}} - \mathbf{y})$ is $\sum_{i=1}^{m}(\hat{y}^{(i)} - y^{(i)})x_j^{(i)}$, which matches the scalar update above.
