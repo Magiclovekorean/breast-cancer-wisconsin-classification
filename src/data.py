@@ -36,7 +36,7 @@ def download_dataset(dataset_output_dir: Path) -> None:
         print("Dataset already downloaded. Skipping download")
 
 
-def load_dataset(dataset_output_dir: Path) -> pd.DataFrame:
+def load_dataset(dataset_output_file: Path) -> pd.DataFrame:
     """Loads dataset into a pandas DataFrame.
 
     Args:
@@ -45,7 +45,7 @@ def load_dataset(dataset_output_dir: Path) -> pd.DataFrame:
     Returns:
         The complete, unprocessed dataset.
     """
-    return pd.read_csv(dataset_output_dir)
+    return pd.read_csv(dataset_output_file)
 
 
 def preprocess_data(
@@ -116,7 +116,7 @@ def scale_data(
             X_test: Scaled input features for testing set.
             y_train: Target labels for training set.
             y_test: Target labels for testing set.
-            scaler: StandardScaler fit on X_train only. Reuse it to scale new data; 
+            scaler: StandardScaler fit on X_train only. Reuse it to scale new data;
                     refitting on combined data would leak test statistics.
     """
 

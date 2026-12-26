@@ -17,4 +17,5 @@ def get_project_root() -> Path:
 
 PROJECT_ROOT = get_project_root()
 DATASET_OUTPUT_DIR = PROJECT_ROOT / "data"
+DATASET_OUTPUT_FILE = DATASET_OUTPUT_DIR / "data.csv"
 RANDOM_STATE_SHUFFLE = 42
