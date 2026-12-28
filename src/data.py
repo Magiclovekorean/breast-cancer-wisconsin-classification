@@ -120,8 +120,8 @@ def scale_data(
                     refitting on combined data would leak test statistics.
     """
 
-    y_train = y_train_pandas.to_numpy()
-    y_test = y_test_pandas.to_numpy()
+    y_train = y_train_pandas.to_numpy(dtype="float64")
+    y_test = y_test_pandas.to_numpy(dtype="float64")
 
     scaler = StandardScaler()
     # X_train, X_test wrapped in np.asarray so pyright knows these are ndarrays
